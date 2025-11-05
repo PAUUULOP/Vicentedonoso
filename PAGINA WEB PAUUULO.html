@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colegio Vicente Donoso Torrez B - Anuncios</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de FullCalendar -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/es.min.js"></script>
+    
+    <style>
+        /* Definición de fuentes */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap');
+        
+        .font-inter { font-family: 'Inter', sans-serif; }
+        
+        /* Variables de Color (verde del colegio) */
+        :root {
+          --color-green: #16a34a;
+          --color-green-light: #22c55e;
+          --color-green-dark: #15803d;
+          --color-green-bg: #f0fdf4;
+        }
+        
+        /* Estilos de transición para las pestañas */
+        .tab-panel {
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        /* Estilo para el calendario */
+        #calendar {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+        
+        /* Modo oscuro overrides */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        
+        .dark-mode {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        
+        .dark-mode #calendar {
+            background-color: #1e293b;
+            color: #f1f5f9;
+        }
+        
+        .dark-mode .fc-theme-standard td, 
+        .dark-mode .fc-theme-standard th {
+            border-color: #334155;
+        }
+        
+        .dark-mode .fc-theme-standard .fc-scrollgrid {
+            border-color: #334155;
+        }
+        
+        .dark-mode .fc-col-header-cell-cushion {
+            color: #f1f5f9;
+        }
+        
+        .dark-mode .fc-daygrid-day-number {
+            color: #f1f5f9;
+        }
+        
+        .dark-mode .fc-event {
+            background-color: #16a34a;
+            border-color: #15803d;
+        }
+    </style>
+</head>
+<body class="font-inter">
+    <div id="app" class="min-h-screen relative">
+        <!-- Botón de Modo Oscuro/Claro -->
+        <button id="toggle-dark-mode" class="fixed top-4 right-4 z-50 p-2 rounded-full text-2xl transition bg-green-600 hover:bg-green-500 text-white hover:scale-110 shadow-lg" aria-label="Toggle Dark/Light Mode">
+            🌞
+        </button>
+
+        <!-- Header -->
+        <header class="bg-green-600 text-white py-6 shadow-lg">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="text-center md:text-left mb-4 md:mb-0">
+                        <h1 class="text-3xl md:text-4xl font-bold">Colegio Vicente Donoso Torrez B</h1>
+                        <p class="text-lg mt-2">Plan 561, El Alto - Bolivia</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xl font-semibold">Año Escolar 2023</p>
+                        <p class="text-sm mt-1">"Educando para el futuro"</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navegación por pestañas -->
+        <section class="py-8 px-4 bg-green-50">
+            <div class="container mx-auto">
+                <h2 class="text-2xl font-bold text-center mb-6 text-green-800">Anuncios y Tareas por Curso</h2>
+                
+                <!-- Pestañas de cursos -->
+                <div class="overflow-x-auto">
+                    <div id="course-tabs" class="flex space-x-1 mb-6 min-w-max">
+                        <!-- Las pestañas se generarán dinámicamente con JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Contenido de las pestañas -->
+                <div id="tab-content" class="bg-white rounded-lg shadow-lg p-6">
+                    <!-- El contenido se cargará dinámicamente según la pestaña seleccionada -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección del Calendario -->
+        <section class="py-12 px-4 bg-white">
+            <div class="container mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-8 text-green-800">Calendario de Actividades del Colegio</h2>
+                <div id="calendar" class="max-w-6xl mx-auto"></div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-8 px-6 text-center bg-green-800 text-white">
+            <div class="container mx-auto">
+                <p class="text-xl font-bold mb-3">Colegio Vicente Donoso Torrez B</p>
+                <p class="mb-2">Plan 561, El Alto - Bolivia</p>
+                <p class="text-sm opacity-80 mb-4">Formando líderes para el mañana</p>
+                <div class="flex justify-center space-x-6 text-lg">
+                    <a href="#" class="hover:text-green-300 transition">Facebook</a>
+                    <a href="#" class="hover:text-green-300 transition">Instagram</a>
+                    <a href="#" class="hover:text-green-300 transition">Teléfono: 12345678</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT: Lógica y Datos ---
+        
+        // --- Estado de la Aplicación ---
+        let selectedTab = '1A';
+        let isDarkMode = false;
+        
+        // --- Datos de los cursos ---
+        const COURSES = [
+            '1A', '1B', '1C',
+            '2A', '2B', '2C',
+            '3A', '3B', '3C',
+            '4A', '4B', '4C',
+            '5A', '5B', '5C',
+            '6A', '6B', '6C'
+        ];
+        
+        // --- Datos de ejemplo para anuncios y tareas ---
+        const COURSE_DATA = {
+            '1A': {
+                name: 'Primero A de Secundaria',
+                teacher: 'Prof. María López',
+                announcements: [
+                    { title: 'Reunión de padres', date: '2023-10-15', content: 'Se convoca a todos los padres de familia a la reunión del próximo lunes a las 15:00 hrs.' },
+                    { title: 'Materiales para el taller', date: '2023-10-10', content: 'Recordatorio: traer los materiales para el taller de arte esta semana.' }
+                ],
+                assignments: [
+                    { subject: 'Matemáticas', dueDate: '2023-10-20', description: 'Resolver los ejercicios de la página 45 del libro.' },
+                    { subject: 'Lenguaje', dueDate: '2023-10-18', description: 'Leer el capítulo 3 y preparar un resumen.' },
+                    { subject: 'Ciencias', dueDate: '2023-10-25', description: 'Investigación sobre el sistema solar.' }
+                ]
+            },
+            '1B': {
+                name: 'Primero B de Secundaria',
+                teacher: 'Prof. Carlos Rojas',
+                announcements: [
+                    { title: 'Excursión educativa', date: '2023-11-05', content: 'Próxima excursión al museo de ciencias. Confirmar asistencia.' }
+                ],
+                assignments: [
+                    { subject: 'Historia', dueDate: '2023-10-22', description: 'Investigación sobre la independencia de Bolivia.' },
+                    { subject: 'Matemáticas', dueDate: '2023-10-19', description: 'Problemas de fracciones.' }
+                ]
+            },
+            // ... datos para los demás cursos (se pueden expandir)
+            '6C': {
+                name: 'Sexto C de Secundaria',
+                teacher: 'Prof. Ana García',
+                announcements: [
+                    { title: 'Preparación para exámenes finales', date: '2023-11-10', content: 'Inicio de las sesiones de repaso para los exámenes finales.' }
+                ],
+                assignments: [
+                    { subject: 'Física', dueDate: '2023-10-30', description: 'Proyecto final sobre leyes de Newton.' },
+                    { subject: 'Química', dueDate: '2023-11-05', description: 'Informe de laboratorio sobre reacciones químicas.' },
+                    { subject: 'Matemáticas', dueDate: '2023-11-02', description: 'Ejercicios de cálculo diferencial.' }
+                ]
+            }
+        };
+        
+        // --- Datos del calendario ---
+        const CALENDAR_EVENTS = [
+            {
+                title: 'Inicio de Clases',
+                start: '2023-08-01',
+                color: '#16a34a'
+            },
+            {
+                title: 'Día del Estudiante',
+                start: '2023-09-21',
+                color: '#16a34a'
+            },
+            {
+                title: 'Exámenes Parciales',
+                start: '2023-10-16',
+                end: '2023-10-20',
+                color: '#dc2626'
+            },
+            {
+                title: 'Feriado Nacional',
+                start: '2023-11-02',
+                color: '#f59e0b'
+            },
+            {
+                title: 'Acto Cívico',
+                start: '2023-11-10',
+                color: '#16a34a'
+            },
+            {
+                title: 'Exámenes Finales',
+                start: '2023-11-27',
+                end: '2023-12-01',
+                color: '#dc2626'
+            },
+            {
+                title: 'Fin de Año Escolar',
+                start: '2023-12-15',
+                color: '#16a34a'
+            }
+        ];
+        
+        // --- Configuración de Tema ---
+        const getThemeClasses = (isDark) => isDark ? {
+            bg: 'dark-mode',
+            text: 'text-gray-100',
+            accent: 'text-green-400',
+            primary: 'bg-green-600 hover:bg-green-500',
+            secondary: 'bg-gray-800 hover:bg-gray-700',
+            card: 'bg-gray-800/90 backdrop-blur-sm',
+            shadow: 'shadow-green-500/50',
+            border: 'border-green-500/20'
+        } : {
+            bg: 'bg-gray-50',
+            text: 'text-gray-800',
+            accent: 'text-green-600',
+            primary: 'bg-green-600 hover:bg-green-500',
+            secondary: 'bg-white hover:bg-gray-100',
+            card: 'bg-white/90 backdrop-blur-sm',
+            shadow: 'shadow-green-500/50',
+            border: 'border-green-500/20'
+        };
+        
+        let theme = getThemeClasses(isDarkMode);
+        
+        // --- Funciones de Renderizado DOM ---
+        
+        function updateDOMTheme() {
+            theme = getThemeClasses(isDarkMode);
+            const body = document.body;
+            body.className = `font-inter ${theme.bg} ${theme.text}`;
+            
+            // Actualizar el botón de modo oscuro/claro
+            const toggleBtn = document.getElementById('toggle-dark-mode');
+            toggleBtn.className = `fixed top-4 right-4 z-50 p-2 rounded-full text-2xl transition ${theme.primary} text-white hover:scale-110 shadow-lg`;
+            toggleBtn.textContent = isDarkMode ? '🌞' : '🌑';
+            
+            // Vuelve a renderizar componentes dinámicos para aplicar las nuevas clases de tema
+            renderCourseTabs();
+            renderTabContent();
+            initCalendar();
+        }
+        
+        function renderCourseTabs() {
+            const container = document.getElementById('course-tabs');
+            container.innerHTML = '';
+            
+            COURSES.forEach(course => {
+                const isSelected = selectedTab === course;
+                
+                const button = document.createElement('button');
+                button.setAttribute('data-course', course);
+                button.className = `py-2 px-4 rounded-t-lg transition duration-300 transform
+                    ${isSelected ? `bg-white text-green-700 font-bold border-t-2 border-l-2 border-r-2 border-green-600` : `bg-green-200 text-green-800 hover:bg-green-300`}`;
+                button.textContent = course;
+                button.onclick = () => handleTabClick(course);
+                container.appendChild(button);
+            });
+        }
+        
+        function renderTabContent() {
+            const container = document.getElementById('tab-content');
+            const courseData = COURSE_DATA[selectedTab] || {
+                name: `${selectedTab} de Secundaria`,
+                teacher: 'Prof. Por asignar',
+                announcements: [],
+                assignments: []
+            };
+            
+            container.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold text-green-700 mb-2">${courseData.name}</h3>
+                    <p class="text-gray-600">Tutor: ${courseData.teacher}</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Anuncios -->
+                    <div class="${theme.card} p-4 rounded-lg border ${theme.border} shadow-md">
+                        <h4 class="text-xl font-bold mb-4 text-green-700">Anuncios</h4>
+                        ${courseData.announcements.length > 0 
+                            ? courseData.announcements.map(announcement => `
+                                <div class="mb-4 p-3 bg-green-50 rounded border-l-4 border-green-500">
+                                    <h5 class="font-bold">${announcement.title}</h5>
+                                    <p class="text-sm text-gray-500">${formatDate(announcement.date)}</p>
+                                    <p class="mt-2">${announcement.content}</p>
+                                </div>
+                            `).join('')
+                            : '<p class="text-gray-500">No hay anuncios recientes.</p>'
+                        }
+                        <button class="mt-4 py-2 px-4 rounded ${theme.primary} text-white text-sm">
+                            Agregar Anuncio
+                        </button>
+                    </div>
+                    
+                    <!-- Tareas Pendientes -->
+                    <div class="${theme.card} p-4 rounded-lg border ${theme.border} shadow-md">
+                        <h4 class="text-xl font-bold mb-4 text-green-700">Tareas Pendientes</h4>
+                        ${courseData.assignments.length > 0 
+                            ? courseData.assignments.map(assignment => `
+                                <div class="mb-4 p-3 bg-yellow-50 rounded border-l-4 border-yellow-500">
+                                    <h5 class="font-bold">${assignment.subject}</h5>
+                                    <p class="text-sm text-gray-500">Fecha de entrega: ${formatDate(assignment.dueDate)}</p>
+                                    <p class="mt-2">${assignment.description}</p>
+                                </div>
+                            `).join('')
+                            : '<p class="text-gray-500">No hay tareas pendientes.</p>'
+                        }
+                        <button class="mt-4 py-2 px-4 rounded ${theme.primary} text-white text-sm">
+                            Agregar Tarea
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function initCalendar() {
+            const calendarEl = document.getElementById('calendar');
+            if (!calendarEl) return;
+            
+            // Limpiar calendario existente
+            calendarEl.innerHTML = '';
+            
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'es',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: CALENDAR_EVENTS,
+                eventColor: '#16a34a'
+            });
+            
+            calendar.render();
+        }
+        
+        // --- Funciones auxiliares ---
+        
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+        
+        // --- Manejadores de Eventos ---
+        
+        function handleTabClick(course) {
+            selectedTab = course;
+            renderCourseTabs();
+            renderTabContent();
+        }
+        
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            updateDOMTheme();
+        }
+        
+        // --- Inicialización Principal ---
+        
+        window.onload = function () {
+            // 1. Inicializar el tema y renderizar componentes estáticos
+            updateDOMTheme();
+            
+            // 2. Renderizar componentes dinámicos iniciales
+            renderCourseTabs();
+            renderTabContent();
+            
+            // 3. Inicializar el calendario
+            initCalendar();
+            
+            // 4. Configurar listeners de UI
+            document.getElementById('toggle-dark-mode').onclick = toggleDarkMode;
+        };
+    </script>
+</body>
+</html>
